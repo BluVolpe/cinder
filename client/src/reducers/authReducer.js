@@ -10,6 +10,7 @@ import {
 
 const initialState = {
     token: localStorage.getItem("token"),
+    checking: Boolean(localStorage.getItem("token")),
     isAuthenticated: false,
     currentUser: null
 }
@@ -22,8 +23,9 @@ export default (state = initialState, action) => {
             localStorage.setItem("token", action.payload.token)
             return {
                 ...state,
+                checking: false,
                 token: action.payload.token,
-                currentUser: { email: action.payload.email, firstname: action.payload.firstname, lastname: action.payload.lastname },
+                currentUser: { _id: action.payload._id, email: action.payload.email, firstname: action.payload.firstname, lastname: action.payload.lastname },
                 isAuthenticated: true
             };
         case REGISTER_FAIL:
@@ -33,6 +35,7 @@ export default (state = initialState, action) => {
             localStorage.removeItem("token")
             return {
                 ...state,
+                checking: false,
                 token: null,
                 isAuthenticated: false,
                 currentUser: null
@@ -40,6 +43,7 @@ export default (state = initialState, action) => {
         case USER_LOADED:
             return {
                 ...state,
+                checking: false,
                 isAuthenticated: true,
                 currentUser: action.payload
             }

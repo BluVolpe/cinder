@@ -2,40 +2,37 @@ const express = require("express");
 const path = require("path");
 const mongoose = require("mongoose");
 require("dotenv").config();
-const config = require("./config");
+const config = require("./config/index");
 const routes = require("./routes");
-const cors = require("cors")
 
 const app = express();
-
-// middleware to parse data
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(cors());
-
-// serve up static assets
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "./client/build")));
-}
-
-// connect to Mongo DB
-mongoose
-  .connect(config.MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    useCreateIndex: true,
-    useFindAndModify: true,
-  })
-  .then(() => console.log(`Mongo DB Succesfully Connected to ${config.MONGO_URI}`))
-  .catch((err) => console.log(err));
-
-// use routes
+const production = process.env.NODE_ENV === "production";
+const client = path.join(__dirname, "client", "build");
+if (production) app.use(express.static(client));
 app.use(routes);
+if (production) {
+  app.get(["/", "/login", "/register", "/dashboard", "/pageone", "/recommended"],
+    (_, res) => res.sendFile(path.join(client, "index.html")));
+}
+app.use((_, res) => res.sendStatus(404));
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  res.sendStatus(err.status === 400 ? 400 : 500);
+});
 
-// check for "production" enviroment and set port
-const PORT = process.env.PORT || 3001;
-
-// start server
-app.listen(PORT, () => {
-  console.log(`App listening on port: ${PORT}`);
+async function start() {
+  if (!config.MONGO_URI || !config.jwtSecret) {
+    throw new Error("Set MONGODB_URI and JWT_SECRET in .env or open docs/index.html for local ratings.");
+  }
+  await mongoose.connect(config.MONGO_URI, {
+    useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true, useFindAndModify: false
+  });
+  const port = process.env.PORT || 3001;
+  app.listen(port, () => console.log("Cinder listening on port", port));
+}
+start().catch(() => {
+  console.error("Account server unavailable. Check your MongoDB connection and .env settings.");
+  process.exitCode = 1;
 });

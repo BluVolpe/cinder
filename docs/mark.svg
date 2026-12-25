@@ -1,0 +1,4 @@
+<svg viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="ember" x1=".1" x2=".72" y2="1"><stop stop-color="#ffbe69"/><stop offset=".48" stop-color="#ff7542"/><stop offset="1" stop-color="#ff473d"/></linearGradient></defs>
+  <path fill="url(#ember)" fill-rule="evenodd" d="M18.1 1.3C18 14.8 2.5 17.8 2.5 29a17.5 16.4 0 1 0 35-1.3c0-6.1-3.7-13.5-9-17.7 1.1 5.9-.7 9.2-3.4 10.6C26.5 12.1 22.7 5.1 18.1 1.3Zm-3 21.4v13c0 1 .9 1.4 1.6 1l11.5-6.4c.9-.5.9-1.5 0-2.1l-11.5-6.5c-.8-.4-1.6 0-1.6 1Z"/>
+</svg>

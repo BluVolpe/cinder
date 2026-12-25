@@ -1,22 +1,14 @@
 const jwt = require("jsonwebtoken");
-const config = require("../config");
+const config = require("../config/index");
 
-// middleware to check if token is valid and has not expired
-module.exports = async (req, res, next) => {
-    // grab token from the request header
-    const token = req.header("token");
-    // if there is no token return error
-    if (!token) return res.status(401).json({ message: "Unathorized User" })
-    try {
-        // compare token 
-        const decoded = await jwt.verify(token, config.jwtSecret)
-        // if true, send decoded user information to client
-        if (decoded) {
-            req.userId = decoded.userId
-            next();
-        }
-    } catch (err) {
-        // send error to client
-        res.status(400).json({ message: "Invalid Token" })
-    }
-}
+module.exports = (req, res, next) => {
+  const token = req.header("token") || (req.header("authorization") || "").replace(/^Bearer\s+/i, "");
+  try {
+    const session = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"] });
+    if (typeof session.userId !== "string" || !session.userId) return res.sendStatus(401);
+    req.userId = session.userId;
+  } catch (_) {
+    return res.status(401).json({ message: "Sign in again." });
+  }
+  next();
+};

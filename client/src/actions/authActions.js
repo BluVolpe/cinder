@@ -40,7 +40,7 @@ export const registerUser = (data) => async dispatch => {
 
     } catch (err) {
         // dispatch get error Action
-        dispatch(getErrors(err.response.data))
+        dispatch(getErrors(err.response ? err.response.data : {message: "Unable to reach the account server."}))
         // dispatch register fail
         dispatch({
             type: REGISTER_FAIL
@@ -62,7 +62,7 @@ export const loginUser = (data) => async dispatch => {
 
     } catch (err) {
         // dispatch get error Action
-        dispatch(getErrors(err.response.data))
+        dispatch(getErrors(err.response ? err.response.data : {message: "Unable to reach the account server."}))
         // dispatch login fail
         dispatch({
             type: LOGIN_FAIL
@@ -71,6 +71,7 @@ export const loginUser = (data) => async dispatch => {
 }
 // Action to load current user
 export const loadUser = () => async (dispatch, getState) => {
+    if (!getState().auth.token) return;
 
     try {
         // call getTokenImfo funtion and store content (geader information) to headers

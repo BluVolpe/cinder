@@ -5,6 +5,8 @@ import { useSelector } from "react-redux";
 const PrivateRoute = ({ component: Component, ...rest }) => {
   // access isAuthenticated from state auth
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+    const checking = useSelector(state => state.auth.checking);
+    if (checking) return null;
 
   return (
     <Route

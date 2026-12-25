@@ -1,119 +1,36 @@
 const router = require("express").Router();
-const movies = require("../JSONdatabase/movies.json").movies;
-const User = require('../models/user');
-const config = require('../config')
-
-const jwt = require('jsonwebtoken');
+const auth = require("../middleware/auth");
+const User = require("../models/user");
+const taste = require("../docs/taste");
+const movies = taste.movies(require("../JSONdatabase/movies.json").movies);
 
 router.get("/filter", (req, res) => {
-    let selected = [];
-
-    let genres = ["action", "adventure", "animation", "comedy", "drama", "family","fantasy","horror","musical","mystery","romance", "thriller"];
-    
-    genres.forEach((genre) => {
-        if (req.query[genre] == "on") {
-            let firstLetter = genre[0].toUpperCase();
-            let substr = genre.substring(1);
-            selected.push(firstLetter+substr)
-        }
-    });
-
-    let foundMovies = [];
-
-    selected.forEach((genre) => {
-        movies.forEach((movie) => {
-            if (movie["Genre"] != undefined) {
-                if (movie["Genre"].includes(genre) && foundMovies.indexOf(movie) == -1) {
-                    foundMovies.push(movie);
-                }
-            }
-        })
-    });
-
-    let response = {
-        movies: foundMovies
-    }
-
-    res.status(200);
-    res.json(response);
-
+  const selected = Object.keys(req.query).filter(key => req.query[key] === "on");
+  res.json({ movies: selected.length ? movies.filter(movie =>
+    taste.genres(movie).some(g => selected.includes(g.toLowerCase()))) : movies });
 });
 
-router.get("/stats", async (req, res) => {
-    console.log('headers', req.headers)
-    try{
-        const authorization = req.headers.authorization;
-
-        const token = authorization.split(' ')[1];
-
-        const decodedJWT = jwt.verify(token, config.jwtSecret);
-    
-        console.log('Movie stats get request', decodedJWT);
-    
-        // get the user object
-        const user = await User.findById(decodedJWT.userId).exec();
-    
-        if(user == null) {
-            console.warn("user not found");
-            return res.sendStatus(401);
-        }
-    
-        // summarize the user statistics
-        stats = {
-            fantasy: 3
-        };
-
-        // TODO loop over the reviews and calculate the statistics
-        user.reviews.forEach(review => {
-            // add the genre if is does not exist, and increment the existing ones
-        });
-
-        // scale the data
-    
-        res.status(200).json(stats);
-    } catch(err) {
-        console.error(err);
-        res.sendStatus(500);
-    }
+router.get("/stats", auth, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.sendStatus(404);
+    const profile = taste.profile(movies, taste.reviews(user.reviews));
+    res.json(Object.fromEntries(profile.map(({genre, score}) => [genre, score])));
+  } catch (err) { next(err); }
 });
 
-router.post("/", async (req, res) => {
-    console.log('headers', req.headers)
-    try{
-        const review = req.body;
-        const authorization = req.headers.authorization;
-
-        const token = authorization.split(' ')[1];
-
-        const decodedJWT = jwt.verify(token, config.jwtSecret);
-    
-        console.log('Movie review posted', review, decodedJWT);
-    
-        // get the user object
-        const user = await User.findById(decodedJWT.userId).exec();
-    
-        if(user == null) {
-            console.warn("user not found");
-            return res.sendStatus(401);
-        }
-    
-        // append the review to the user's review list
-        user.reviews.push({
-            imbdId: review.id,
-            ratingOption: review.ratingOption,
-            movieGenres: review.movieGenres
-        });
-
-        await user.save();
-        console.log('****** saved ********')
-    
-        res.status(200).json({ok: 'ok'});
-    } catch(err) {
-        console.error(err);
-        res.sendStatus(500);
-    }
+router.post("/", auth, async (req, res, next) => {
+  const { id, ratingOption } = req.body;
+  const film = movies.find(m => m.imdbID === id);
+  if (!film || !taste.gradeOK(ratingOption)) return res.sendStatus(400);
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.sendStatus(404);
+    user.reviews = user.reviews.filter(r => r.imbdId !== id);
+    user.reviews.push({ imbdId: id, ratingOption, movieGenres: film.Genre });
+    await user.save();
+    res.json({ok: true});
+  } catch (err) { next(err); }
 });
 
 module.exports = router;
-// http://localhost:3001/movies/filter?comedy=on&drama=on&family=on&romance=on
-

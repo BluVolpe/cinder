@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e0e11">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://m.media-amazon.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Cinder · Movie discovery</title>
+  <meta name="description" content="Rate movies, explore your favorite genres and find something to watch. Your ratings stay in this browser.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./cinder.css">
+  <script defer src="./catalog.js"></script>
+  <script defer src="./taste.js"></script>
+  <script defer src="./posters.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><div class="shell top">
+    <a class="logo" href="#discover" aria-label="Cinder home"><img alt="" src="./mark.svg">Cinder</a>
+    <nav aria-label="Movies" id="nav"></nav>
+    <button id="search" type="button" data-action="search" aria-label="Search movies"></button>
+  </div></header>
+  <div class="shell warning" role="alert" id="warning" hidden>Browser storage is unavailable. Changes will last only until this page closes.</div>
+  <main class="shell" id="main"><noscript>Enable JavaScript to rate movies on Cinder.</noscript></main>
+  <footer class="shell"><span>Ratings and watchlist saved in this browser</span><button data-action="about">How Cinder works</button></footer>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
